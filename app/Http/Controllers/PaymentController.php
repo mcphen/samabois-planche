@@ -112,7 +112,10 @@ class PaymentController extends Controller
         // Calculer le solde avec le même filtre que l'UI (exclut les anciennes factures Invoice sans BL)
         $totalDue = (float) Transaction::where('client_id', $client->id)
             ->where('type', 'invoice')
-            ->whereNotNull('planche_bon_livraison_id')
+            ->where(function ($q) {
+                $q->whereNotNull('planche_bon_livraison_id')
+                  ->orWhere('isSolde', true);
+            })
             ->sum('amount');
 
         $totalPaid = (float) Transaction::where('client_id', $client->id)
